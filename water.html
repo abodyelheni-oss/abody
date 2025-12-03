@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة محطات المياه</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #1abc9c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+        }
+        
+        body {
+            font-family: 'Tahoma', Arial, sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--dark) 100%);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            background: linear-gradient(rgba(44, 62, 80, 0.9), rgba(44, 62, 80, 0.9)), 
+                        url('https://images.unsplash.com/photo-1569336415962-a4bd9f69cd83?ixlib=rb-4.0.3&auto=format&fit=crop&w=1950&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 5rem 0;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: none;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        
+        .card-header {
+            background: linear-gradient(90deg, var(--secondary) 0%, var(--accent) 100%);
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            padding: 1.2rem 1.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--secondary);
+            border: none;
+            padding: 10px 25px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px rgba(52, 152, 219, 0.3);
+        }
+        
+        .table th {
+            background-color: var(--accent);
+            color: white;
+        }
+        
+        .accordion-button:not(.collapsed) {
+            background-color: var(--accent);
+            color: white;
+            font-weight: bold;
+        }
+        
+        .accordion-button:focus {
+            box-shadow: none;
+        }
+        
+        .section-title {
+            position: relative;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            border-bottom: 3px solid var(--accent);
+            display: inline-block;
+        }
+        
+        .chemical-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-left: 5px solid var(--accent);
+        }
+        
+        .result-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 5px solid var(--secondary);
+        }
+        
+        .fault-item {
+            border-radius: 10px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        
+        .fault-header {
+            background: linear-gradient(90deg, #f9f9f9 0%, #e9ecef 100%);
+            padding: 15px 20px;
+            font-weight: bold;
+            cursor: pointer;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .fault-content {
+            background-color: white;
+            padding: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .system-diagram {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .diagram-step {
+            text-align: center;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #f0f7ff 0%, #e1f0ff 100%);
+            border: 1px solid #d0e5ff;
+            position: relative;
+        }
+        
+        .diagram-step:after {
+            content: "→";
+            position: absolute;
+            right: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            color: var(--secondary);
+        }
+        
+        .diagram-step:last-child:after {
+            display: none;
+        }
+        
+        .step-icon {
+            font-size: 2rem;
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+        
+        .footer {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--dark) 100%);
+            color: white;
+            padding: 3rem 0 1.5rem;
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- شريط التنقل -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <i class="fas fa-water me-2"></i>
+                <span>نظام إدارة محطات المياه</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#desalination">محطة التحلية</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#treatment">محطة المعالجة</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#ro-system">نظام التناضح العكسي</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#chemicals">الحسابات الكيميائية</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- الهيدر -->
+    <header class="header">
+        <div class="container">
+            <h1 class="display-4 fw-bold mb-3">نظام متكامل لإدارة محطات المياه</h1>
+            <p class="lead mb-4">إدارة محطتي تحلية المياه ومعالجة المياه مع إجراء الحسابات الكيميائية وحساب جرعات الكيماويات</p>
+            <div class="d-flex justify-content-center">
+                <div class="p-3 mx-2 bg-white rounded text-dark d-flex align-items-center">
+                    <i class="fas fa-tint text-primary fs-4 me-2"></i>
+                    <div>
+                        <div class="fw-bold">محطة التحلية</div>
+                        <small>إنتاج مياه صالحة للشرب</small>
+                    </div>
+                </div>
+                <div class="p-3 mx-2 bg-white rounded text-dark d-flex align-items-center">
+                    <i class="fas fa-recycle text-success fs-4 me-2"></i>
+                    <div>
+                        <div class="fw-bold">محطة المعالجة</div>
+                        <small>معالجة المياه العادمة</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="container">
+        <!-- محطة تحلية المياه -->
+        <section id="desalination" class="py-5">
+            <h2 class="section-title"><i class="fas fa-tint me-2"></i>محطة تحلية المياه</h2>
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-calculator me-2"></i>حساب جرعات الكيماويات
+                        </div>
+                        <div class="card-body">
+                            <form id="desalinationForm">
+                                <div class="mb-3">
+                                    <label class="form-label">السعة الإنتاجية (م³/يوم)</label>
+                                    <input type="number" class="form-control" id="desalCapacity" value="5000" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">اختر المادة الكيميائية</label>
+                                    <select class="form-select" id="desalChemical">
+                                        <option value="chlorine">كلورين (تعقيم)</option>
+                                        <option value="antiscalant">مثبط الترسبات (Antiscalant)</option>
+                                        <option value="coagulant">مخثر (Coagulant)</option>
+                                        <option value="flocculant">مروق (Flocculant)</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">الجرعة المطلوبة (ملغم/لتر)</label>
+                                    <input type="number" class="form-control" id="desalDosage" value="2" step="0.1" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">تركيز المادة الكيميائية (%)</label>
+                                    <input type="number" class="form-control" id="desalConcentration" value="10" step="1" required>
+                                </div>
+                                <button type="button" class="btn btn-primary w-100" onclick="calculateDesalination()">
+                                    <i class="fas fa-calculator me-2"></i>احسب الجرعة
+                                </button>
+                            </form>
+                            
+                            <div class="result-box mt-4" id="desalResult" style="display:none;">
+                                <h5><i class="fas fa-file-alt me-2"></i>نتائج الحساب</h5>
+                                <div class="mt-3">
+                                    <p>الجرعة اليومية المطلوبة: <span id="desalDailyDose" class="fw-bold">0</span> كغم/يوم</p>
+                                    <p>الجرعة بالساعة: <span id="desalHourlyDose" class="fw-bold">0</span> كغم/ساعة</p>
+                                    <p>الكمية المحضرة: <span id="desalPrepared" class="fw-bold">0</span> لتر/يوم</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-info-circle me-2"></i>معلومات عن محطة التحلية
+                        </div>
+                        <div class="card-body">
+                            <p>تقوم محطة تحلية المياه بتحويل المياه المالحة إلى مياه عذبة صالحة للشرب باستخدام تقنيات متقدمة مثل التناضح العكسي والتبخير الوميضي.</p>
+                            
+                            <div class="system-diagram mt-4">
+                                <h6 class="text-center mb-3">عملية تحلية المياه</h6>
+                                <div class="diagram-step">
+                                    <div class="step-icon"><i class="fas fa-water"></i></div>
+                                    <div>مياه البحر</div>
+                                </div>
+                                <div class="diagram-step">
+                                    <div class="step-icon"><i class="fas fa-filter"></i></div>
+                                    <div>الترشيح الأولي</div>
+                                </div>
+                                <div class="diagram-step">
+                                    <div class="step-icon"><i class="fas fa-flask"></i></div>
+                                    <div>المعالجة الكيميائية</div>
+                                </div>
+                                <div class="diagram-step">
+                                    <div class="step-icon"><i class="fas fa-exchange-alt"></i></div>
+                                    <div>التناضح العكسي</div>
+                                </div>
+                                <div class="diagram-step">
+                                    <div class="step-icon"><i class="fas fa-tint"></i></div>
+                                    <div>مياه محلاة</div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <h6>المواد الكيميائية المستخدمة:</h6>
+                                <ul>
+                                    <li>الكلورين للتعقيم</li>
+                                    <li>مثبطات الترسبات لحماية الأغشية</li>
+                                    <li>المخثرات والمواد المروقة</li>
+                                    <li>مواد ضبط الأس الهيدروجيني</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- محطة معالجة المياه -->
+        <section id="treatment" class="py-5 bg-light">
+            <div class="container">
+                <h2 class="section-title"><i class="fas fa-recycle me-2"></i>محطة معالجة المياه</h2>
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-calculator me-2"></i>حساب جرعات الكيماويات
+                            </div>
+                            <div class="card-body">
+                                <form id="treatmentForm">
+                                    <div class="mb-3">
+                                        <label class="form-label">سعة المعالجة (م³/يوم)</label>
+                                        <input type="number" class="form-control" id="treatmentCapacity" value="8000" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">اختر المادة الكيميائية</label>
+                                        <select class="form-select" id="treatmentChemical">
+                                            <option value="alum">شب الألومنيوم</option>
+                                            <option value="chlorine">كلورين (تعقيم)</option>
+                                            <option value="polymer">بوليمر</option>
+                                            <option value="lime">جير</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">الجرعة المطلوبة (ملغم/لتر)</label>
+                                        <input type="number" class="form-control" id="treatmentDosage" value="20" step="1" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">تركيز المادة الكيميائية (%)</label>
+                                        <input type="number" class="form-control" id="treatmentConcentration" value="30" step="1" required>
+                                    </div>
+                                    <button type="button" class="btn btn-primary w-100" onclick="calculateTreatment()">
+                                        <i class="fas fa-calculator me-2"></i>احسب الجرعة
+                                    </button>
+                                </form>
+                                
+                                <div class="result-box mt-4" id="treatmentResult" style="display:none;">
+                                    <h5><i class="fas fa-file-alt me-2"></i>نتائج الحساب</h5>
+                                    <div class="mt-3">
+                                        <p>الجرعة اليومية المطلوبة: <span id="treatmentDailyDose" class="fw-bold">0</span> كغم/يوم</p>
+                                        <p>الجرعة بالساعة: <span id="treatmentHourlyDose" class="fw-bold">0</span> كغم/ساعة</p>
+                                        <p>الكمية المحضرة: <span id="treatmentPrepared" class="fw-bold">0</span> لتر/يوم</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-info-circle me-2"></i>معلومات عن محطة المعالجة
+                            </div>
+                            <div class="card-body">
+                                <p>تقوم محطة معالجة المياه بتنقية المياه العادمة وإزالة الملوثات لتصبح صالحة لإعادة الاستخدام أو الصرف الآمن للبيئة.</p>
+                                
+                                <div class="system-diagram mt-4">
+                                    <h6 class="text-center mb-3">عملية معالجة المياه</h6>
+                                    <div class="diagram-step">
+                                        <div class="step-icon"><i class="fas fa-shower"></i></div>
+                                        <div>مياه صرف صحي</div>
+                                    </div>
+                                    <div class="diagram-step">
+                                        <div class="step-icon"><i class="fas fa-filter"></i></div>
+                                        <div>الترشيح الأولي</div>
+                                    </div>
+                                    <div class="diagram-step">
+                                        <div class="step-icon"><i class="fas fa-flask"></i></div>
+                                        <div>المعالجة الكيميائية</div>
+                                    </div>
+                                    <div class="diagram-step">
+                                        <div class="step-icon"><i class="fas fa-water"></i></div>
+                                        <div>التهوية والترسيب</div>
+                                    </div>
+                                    <div class="diagram-step">
+                                        <div class="step-icon"><i class="fas fa-leaf"></i></div>
+                                        <div>المعالجة البيولوجية</div>
+                                    </div>
+                                    <div class="diagram-step">
+                                        <div class="step-icon"><i class="fas fa-check-circle"></i></div>
+                                        <div>مياه معالجة</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-4">
+                                    <h6>المواد الكيميائية المستخدمة:</h6>
+                                    <ul>
+                                        <li>الشب لعمليات التخثر</li>
+                                        <li>الكلورين للتعقيم النهائي</li>
+                                        <li>البوليمرات لعمليات الترويب</li>
+                                        <li>الجير لضبط الأس الهيدروجيني</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- نظام التناضح العكسي -->
+        <section id="ro-system" class="py-5">
+            <h2 class="section-title"><i class="fas fa-exchange-alt me-2"></i>نظام التناضح العكسي</h2>
+            <div class="row">
+                <div class="col-md-12 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-cogs me-2"></i>مكونات نظام التناضح العكسي
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-2 mb-3">
+                                    <div class="p-3 border rounded bg-light">
+                                        <i class="fas fa-pump fa-2x text-primary mb-2"></i>
+                                        <h6>مضخة الضغط العالي</h6>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 mb-3">
+                                    <div class="p-3 border rounded bg-light">
+                                        <i class="fas fa-filter fa-2x text-success mb-2"></i>
+                                        <h6>مرشحات الرمل</h6>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 mb-3">
+                                    <div class="p-3 border rounded bg-light">
+                                        <i class="fas fa-filter fa-2x text-info mb-2"></i>
+                                        <h6>مرشحات الكربون</h6>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 mb-3">
+                                    <div class="p-3 border rounded bg-light">
+                                        <i class="fas fa-filter fa-2x text-warning mb-2"></i>
+                                        <h6>مرشحات الدقة</h6>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 mb-3">
+                                    <div class="p-3 border rounded bg-light">
+                                        <i class="fas fa-layer-group fa-2x text-danger mb-2"></i>
+                                        <h6>مجمعات الأغشية</h6>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 mb-3">
+                                    <div class="p-3 border rounded bg-light">
+                                        <i class="fas fa-flask fa-2x text-secondary mb-2"></i>
+                                        <h6>نظام الحقن الكيميائي</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-tools me-2"></i>الأعطال الشائعة وطرق علاجها
+                        </div>
+                        <div class="card-body">
+                            <div class="accordion" id="roFaultsAccordion">
+                                <div class="fault-item">
+                                    <div class="fault-header" data-bs-toggle="collapse" data-bs-target="#fault1">
+                                        <i class="fas fa-exclamation-triangle me-2 text-warning"></i>
+                                        انخفاض إنتاجية المياه
+                                    </div>
+                                    <div id="fault1" class="collapse show" data-bs-parent="#roFaultsAccordion">
+                                        <div class="fault-content">
+                                            <p><strong>الأعراض:</strong> انخفاض ملحوظ في كمية المياه المنتجة مع ثبات ظروف التشغيل</p>
+                                            <p><strong>الأسباب المحتملة:</strong></p>
+                                            <ul>
+                                                <li>انسداد المرشحات الأولية</li>
+                                                <li>تلوث الأغشية</li>
+                                                <li>انخفاض ضغط المضخة</li>
+                                                <li>درجة حرارة منخفضة للمياه</li>
+                                            </ul>
+                                            <p><strong>العلاج:</strong></p>
+                                            <ol>
+                                                <li>فحص واستبدال المرشحات الأولية</li>
+                                                <li>تنظيف الأغشية كيميائياً</li>
+                                                <li>فحص ضغط المضخة وإعداداتها</li>
+                                                <li>فحص سخان المياه إذا كان موجوداً</li>
+                                            </ol>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="fault-item">
+                                    <div class="fault-header" data-bs-toggle="collapse" data-bs-target="#fault2">
+                                        <i class="fas fa-exclamation-triangle me-2 text-warning"></i>
+                                        ارتفاع ملوحة المياه المنتجة
+                                    </div>
+                                    <div id="fault2" class="collapse" data-bs-parent="#roFaultsAccordion">
+                                        <div class="fault-content">
+                                            <p><strong>الأعراض:</strong> زيادة في التوصيلية الكهربائية للمياه المنتجة</p>
+                                            <p><strong>الأسباب المحتملة:</strong></p>
+                                            <ul>
+                                                <li>تلف في أغشية التناضح العكسي</li>
+                                                <li>ارتفاع ملوحة مياه التغذية</li>
+                                                <li>ضغط تشغيل غير مناسب</li>
+                                                <li>مشاكل في حلقات الختم (O-rings)</li>
+                                            </ul>
+                                            <p><strong>العلاج:</strong></p>
+                                            <ol>
+                                                <li>فحص الأغشية واستبدال التالف منها</li>
+                                                <li>فحص جودة مياه التغذية</li>
+                                                <li>ضبط ضغط التشغيل حسب التوصيات</li>
+                                                <li>فحص واستبدال حلقات الختم التالفة</li>
+                                            </ol>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="fault-item">
+                                    <div class="fault-header" data-bs-toggle="collapse" data-bs-target="#fault3">
+                                        <i class="fas fa-exclamation-triangle me-2 text-warning"></i>
+                                        ارتفاع ضغط النظام
+                                    </div>
+                                    <div id="fault3" class="collapse" data-bs-parent="#roFaultsAccordion">
+                                        <div class="fault-content">
+                                            <p><strong>الأعراض:</strong> ارتفاع ضغط النظام عن المعدل الطبيعي</p>
+                                            <p><strong>الأسباب المحتملة:</strong></p>
+                                            <ul>
+                                                <li>انسداد في المرشحات النهائية</li>
+                                                <li>ترسب الأملاح على الأغشية</li>
+                                                <li>مشاكل في صمام التحكم</li>
+                                                <li>زيادة تركيز الأملاح في المياه المركزة</li>
+                                            </ul>
+                                            <p><strong>العلاج:</strong></p>
+                                            <ol>
+                                                <li>فحص واستبدال المرشحات النهائية</li>
+                                                <li>تنظيف الأغشية كيميائياً</li>
+                                                <li>فحص وتعديل صمام التحكم</li>
+                                                <li>ضبط نسبة الاسترداد حسب التصميم</li>
+                                            </ol>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="fault-item">
+                                    <div class="fault-header" data-bs-toggle="collapse" data-bs-target="#fault4">
+                                        <i class="fas fa-exclamation-triangle me-2 text-warning"></i>
+                                        ضوضاء أو اهتزاز غير طبيعي
+                                    </div>
+                                    <div id="fault4" class="collapse" data-bs-parent="#roFaultsAccordion">
+                                        <div class="fault-content">
+                                            <p><strong>الأعراض:</strong> أصوات طرق أو اهتزاز في المضخة أو الأنابيب</p>
+                                            <p><strong>الأسباب المحتملة:</strong></p>
+                                            <ul>
+                                                <li>وجود هواء في النظام</li>
+                                                <li>مشاكل في محامل المضخة</li>
+                                                <li>عدم اتزان المضخة</li>
+                                                <li>تثبيت غير مناسب للأنابيب</li>
+                                            </ul>
+                                            <p><strong>العلاج:</strong></p>
+                                            <ol>
+                                                <li>طرد الهواء من النظام</li>
+                                                <li>فحص محامل المضخة واستبدالها</li>
+                                                <li>فحص اتزان المضخة</li>
+                                                <li>تأمين تثبيت الأنابيب بشكل صحيح</li>
+                                            </ol>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- الحسابات الكيميائية -->
+        <section id="chemicals" class="py-5 bg-light">
+            <div class="container">
+                <h2 class="section-title"><i class="fas fa-flask me-2"></i>الحسابات الكيميائية</h2>
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="card chemical-card">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="fas fa-calculator me-2 text-primary"></i>حساب الجرعات</h5>
+                                <p class="card-text">حساب الكميات المطلوبة من المواد الكيميائية بناءً على سعة المحطة وجرعة المادة المطلوبة</p>
+                                <div class="mt-3">
+                                    <p>الجرعة (كغم/يوم) = (السعة × الجرعة) / 1000</p>
+                                    <p>حيث: السعة بالمتر المكعب/يوم، الجرعة بالمليجرام/لتر</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-4">
+                        <div class="card chemical-card">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="fas fa-vial me-2 text-success"></i>تركيز المحاليل</h5>
+                                <p class="card-text">حساب تركيز المحاليل الكيميائية وكميات المياه اللازمة للتخفيف</p>
+                                <div class="mt-3">
+                                    <p>كمية المادة المركزة (لتر) = (الجرعة اليومية × 100) / (التركيز × الكثافة)</p>
+                                    <p>حيث: التركيز بالنسبة المئوية، الكثافة بالكغم/لتر</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-4">
+                        <div class="card chemical-card">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="fas fa-tachometer-alt me-2 text-danger"></i>معدل الحقن</h5>
+                                <p class="card-text">حساب معدل الحقن المطلوب للمضخات الكيميائية بناءً على الجرعة</p>
+                                <div class="mt-3">
+                                    <p>معدل الحقن (لتر/ساعة) = الجرعة اليومية / (24 × الكثافة)</p>
+                                    <p>حيث: الجرعة اليومية بالكغم/يوم، الكثافة بالكغم/لتر</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <i class="fas fa-table me-2"></i>المواد الكيميائية الشائعة واستخداماتها
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>المادة الكيميائية</th>
+                                        <th>الاستخدام</th>
+                                        <th>الجرعة النموذجية (ملغم/لتر)</th>
+                                        <th>ملاحظات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>هيبوكلورايت الصوديوم</td>
+                                        <td>التعقيم</td>
+                                        <td>1-5</td>
+                                        <td>يجب تخزينه بعيداً عن الضوء والحرارة</td>
+                                    </tr>
+                                    <tr>
+                                        <td>شب الألومنيوم</td>
+                                        <td>التخثر</td>
+                                        <td>10-50</td>
+                                        <td>يعمل بشكل أفضل عند pH 6-7</td>
+                                    </tr>
+                                    <tr>
+                                        <td>مثبط الترسبات</td>
+                                        <td>منع الترسبات على الأغشية</td>
+                                        <td>2-5</td>
+                                        <td>يختلف حسب نوع المثبط</td>
+                                    </tr>
+                                    <tr>
+                                        <td>بولي إلكترولايت</td>
+                                        <td>الترويب</td>
+                                        <td>0.2-1</td>
+                                        <td>جرعات قليلة مع فعالية عالية</td>
+                                    </tr>
+                                    <tr>
+                                        <td>هيدروكسيد الصوديوم</td>
+                                        <td>ضبط الأس الهيدروجيني</td>
+                                        <td>حسب الحاجة</td>
+                                        <td>مادة كاوية - التعامل بحذر</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- الفوتر -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5><i class="fas fa-water me-2"></i>نظام إدارة محطات المياه</h5>
+                    <p>نظام متكامل لإدارة محطات تحلية المياه ومعالجتها .</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>روابط سريعة</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#desalination" class="text-white"><i class="fas fa-arrow-left me-2"></i>محطة التحلية</a></li>
+                        <li><a href="#treatment" class="text-white"><i class="fas fa-arrow-left me-2"></i>محطة المعالجة</a></li>
+                        <li><a href="#ro-system" class="text-white"><i class="fas fa-arrow-left me-2"></i>نظام التناضح العكسي</a></li>
+                        <li><a href="#chemicals" class="text-white"><i class="fas fa-arrow-left me-2"></i>الحسابات الكيميائية</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>اتصل بنا</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-envelope me-2"></i> abdallaelheni@gmail.com</li>
+                        <li><i class="fas fa-phone me-2"></i> 01016196741</li>
+                        <li><i class="fas fa-map-marker-alt me-2"></i> القاهرة جمهورية مصر العربية</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="bg-light">
+            <div class="text-center">
+                <p>جميع الحقوق محفوظة © 2025 نظام إدارة محطات المياه المهندس:عبدالله الحيني</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // حساب جرعات محطة التحلية
+        function calculateDesalination() {
+            const capacity = parseFloat(document.getElementById('desalCapacity').value);
+            const dosage = parseFloat(document.getElementById('desalDosage').value);
+            const concentration = parseFloat(document.getElementById('desalConcentration').value);
+            
+            if (isNaN(capacity) || isNaN(dosage) || isNaN(concentration)) {
+                alert('الرجاء إدخال قيم صحيحة');
+                return;
+            }
+            
+            // الحسابات
+            const dailyDose = (capacity * dosage) / 1000; // كغم/يوم
+            const hourlyDose = dailyDose / 24; // كغم/ساعة
+            const preparedSolution = (dailyDose * 100) / concentration; // لتر/يوم
+            
+            // عرض النتائج
+            document.getElementById('desalDailyDose').textContent = dailyDose.toFixed(2);
+            document.getElementById('desalHourlyDose').textContent = hourlyDose.toFixed(2);
+            document.getElementById('desalPrepared').textContent = preparedSolution.toFixed(2);
+            
+            document.getElementById('desalResult').style.display = 'block';
+        }
+        
+        // حساب جرعات محطة المعالجة
+        function calculateTreatment() {
+            const capacity = parseFloat(document.getElementById('treatmentCapacity').value);
+            const dosage = parseFloat(document.getElementById('treatmentDosage').value);
+            const concentration = parseFloat(document.getElementById('treatmentConcentration').value);
+            
+            if (isNaN(capacity) || isNaN(dosage) || isNaN(concentration)) {
+                alert('الرجاء إدخال قيم صحيحة');
+                return;
+            }
+            
+            // الحسابات
+            const dailyDose = (capacity * dosage) / 1000; // كغم/يوم
+            const hourlyDose = dailyDose / 24; // كغم/ساعة
+            const preparedSolution = (dailyDose * 100) / concentration; // لتر/يوم
+            
+            // عرض النتائج
+            document.getElementById('treatmentDailyDose').textContent = dailyDose.toFixed(2);
+            document.getElementById('treatmentHourlyDose').textContent = hourlyDose.toFixed(2);
+            document.getElementById('treatmentPrepared').textContent = preparedSolution.toFixed(2);
+            
+            document.getElementById('treatmentResult').style.display = 'block';
+        }
+        
+        // تهيئة الصفحة عند التحميل
+        document.addEventListener('DOMContentLoaded', function() {
+            // تم حساب الجرعات افتراضياً لاظهار أمثلة
+            calculateDesalination();
+            calculateTreatment();
+        });
+    </script>
+</body>
+</html>
